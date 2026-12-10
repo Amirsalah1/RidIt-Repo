@@ -1,6 +1,7 @@
 const express = require('express');
 const cookieParser = require('cookie-parser');
 const cors = require('cors');
+const authRouter = require('./routes/authRoutes');
 
 // Create the Express app
 const app = express();
@@ -16,7 +17,7 @@ app.use(cors({
 // Allow the app to read cookies
 app.use(cookieParser());
 
-
+app.use('/auth', authRouter);
 module.exports = {
   app,
 };
