@@ -1,20 +1,26 @@
 const express = require('express');
-const { 
-    retrieveAllItems, 
-    retrieveItemById, 
-    createItem, 
-    updateItemById 
+const {
+    retrieveAllItems,
+    retrieveCurrentItems,
+    retrieveOldItems,
+    retrieveItemById,
+    getLastViewedItem,
+    createItem,
+    updateItemById
 } = require('../controllers/itemController');
+
 const { verifyToken, verifyUser } = require('../middlewares/authMiddlewares');
 
-const router = express.Router();
+const itemRouter = express.Router();
 
-// Anyone can view items
-router.get('/', retrieveAllItems);
-router.get('/:id', retrieveItemById);
+itemRouter.get('/', verifyToken, retrieveAllItems);
+itemRouter.get('/current', verifyToken, retrieveCurrentItems);
+itemRouter.get('/old', verifyToken, retrieveOldItems);
+itemRouter.get('/last-viewed', verifyToken, getLastViewedItem);
+itemRouter.get('/:id', verifyToken, retrieveItemById);
 
-// ONLY a "user" (seller) can create or update items
-router.post('/', verifyUser, createItem);
-router.put('/:id', verifyUser, updateItemById);
+// Only a user (seller)
+itemRouter.post('/', verifyUser, createItem);
+itemRouter.put('/:id', verifyUser, updateItemById);
 
-module.exports = router;
+module.exports = itemRouter;
