@@ -2,6 +2,13 @@ const express = require('express');
 const cookieParser = require('cookie-parser');
 const cors = require('cors');
 const authRouter = require('./routes/authRoutes');
+<<<<<<< Updated upstream
+=======
+const itemRouter = require('./routes/itemRoutes');
+const bidRouter = require('./routes/bidRoutes');
+const userRouter = require('./routes/userRoutes');
+const { limiter } = require('./middlewares/limiter');
+>>>>>>> Stashed changes
 
 // Create the Express app
 const app = express();
@@ -16,8 +23,16 @@ app.use(cors({
 
 // Allow the app to read cookies
 app.use(cookieParser());
+app.use(limiter);
 
 app.use('/auth', authRouter);
+<<<<<<< Updated upstream
+=======
+app.use('/items', itemRouter);
+app.use('/bids', bidRouter);
+app.use('/users', userRouter);
+
+>>>>>>> Stashed changes
 module.exports = {
   app,
 };
