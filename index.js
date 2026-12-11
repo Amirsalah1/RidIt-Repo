@@ -8,7 +8,6 @@ const itemRouter = require('./routes/itemRoutes');
 const bidRouter = require('./routes/bidRoutes');
 const { limiter } = require('./middlewares/limiter');
 
-// Create the Express app
 const app = express();
 
 app.use(express.json());
