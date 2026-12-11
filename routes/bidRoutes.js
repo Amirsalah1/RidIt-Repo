@@ -1,6 +1,8 @@
 const express = require('express');
-const { placeBid, retrieveBidsOfItem, retrieveMyBids, retrieveBidDetails } = require('../controllers/bidController');
-const { verifyToken, verifyAdmin, verifyBidder } = require('../middlewares/authMiddlewares');
+const { placeBid, retrieveBidsOfItem, retrieveMyBids, retrieveBidDetails 
+    } = require('../controllers/bidController');
+const { verifyToken, verifyAdmin, verifyBidder 
+    } = require('../middlewares/authMiddlewares');
 
 const router = express.Router();
 
