@@ -21,10 +21,22 @@ const cookieOptions = {
 
 // 1. Register a new user
 const registerUser = async (req, res) => {
-    const { username, email, password, role } = req.body;
+    const { username, email, password, role } = req.body || {};
+
+
+     // 1. Clean the inputs first 
+    const cleanUsername = cleanText(username);   // trims spaces, keeps capital letters
+    const cleanEmail = sanitizeInput(email);     // trims spaces and makes it lowercase
+
+    // 2. Check that nothing is missing
+    const requiredError = validateRequired(
+        { username: cleanUsername, email: cleanEmail, password },
+        ['username', 'email', 'password']
+    );
+    if (requiredError) return res.status(400).json({ message: requiredError });
 
     // 1. Validate inputs (using the doctor's helper functions)
-    const emailError = validateEmail(email);
+    const emailError = validateEmail(cleanEmail);
     if (emailError) return res.status(400).json({ message: emailError });
 
     const passwordError = validatePassword(password);
@@ -39,7 +51,7 @@ const registerUser = async (req, res) => {
         // Save to MySQL database
         const [result] = await db.query(
             "INSERT INTO USERS (USERNAME, EMAIL, PASSWORD, ROLE) VALUES (?, ?, ?, ?)",
-            [cleanText(username), email, hashedPassword, role]
+            [cleanUsername, cleanEmail, hashedPassword, role]
         );
         
         // Create the JWT token and save it in a cookie
@@ -55,10 +67,15 @@ const registerUser = async (req, res) => {
 
 // 2. Login an existing user
 const loginUser = async (req, res) => {
-    const { email, password } = req.body;
+    const { email, password } = req.body || {};
+    // Clean the email the same way as register, and check nothing is missing
+    const cleanEmail = sanitizeInput(email);
+    if (!cleanEmail || !password) {
+        return res.status(400).json({ message: "Please provide both email and password" });
+    }
 
     try {
-        const [users] = await db.query("SELECT * FROM USERS WHERE EMAIL = ?", [email]);
+        const [users] = await db.query("SELECT * FROM USERS WHERE EMAIL = ?", [cleanEmail]);
         if (users.length === 0) return res.status(401).json({ message: "Invalid email or password" });
 
         const user = users[0];
