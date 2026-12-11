@@ -3,6 +3,7 @@ const cookieParser = require('cookie-parser');
 const cors = require('cors');
 const authRouter = require('./routes/authRoutes');
 const itemRouter = require('./routes/itemRoutes');
+const bidRouter = require('./routes/bidRoutes');
 
 // Create the Express app
 const app = express();
@@ -20,6 +21,8 @@ app.use(cookieParser());
 
 app.use('/auth', authRouter);
 app.use('/items', itemRouter);
+app.use('/bids', bidRouter);
+
 module.exports = {
   app,
 };
