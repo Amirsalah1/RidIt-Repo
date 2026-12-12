@@ -2,9 +2,16 @@ const { db } = require('../db');
 const { cleanText, isValidId, isPositiveNumber } = require('../utils/validators');
 const { formatDate, isEnded, endDateFromDays } = require('../utils/dates');
 
+// A photo is sent as text: "data:image/jpeg;base64,...."
+const isValidImage = (value) => {
+    return typeof value === 'string' &&
+           value.startsWith('data:image/jpeg;base64,') &&
+           value.length <= 700000;
+};
+
 // an item together with its seller's name.
 const itemSelect = `
-    SELECT i.ID, i.TITLE, i.DESCRIPTION, i.START_PRICE, i.ENDS_AT,
+    SELECT i.ID, i.TITLE, i.DESCRIPTION, i.IMAGE, i.START_PRICE, i.ENDS_AT,
            i.SELLER_ID, u.USERNAME AS SELLER
     FROM ITEMS i
     INNER JOIN USERS u ON i.SELLER_ID = u.ID
@@ -135,13 +142,17 @@ const getLastViewedItem = async (req, res) => {
 
 // Put an item up for auction. The seller is the logged in user (from the token).
 const createItem = async (req, res) => {
-    const { title, description, startPrice, days } = req.body;
+    const { title, description, startPrice, days, image } = req.body;
 
     const cleanTitle = cleanText(title);
     const cleanDescription = cleanText(description);
 
     if (!cleanTitle || !startPrice || !days) {
         return res.status(400).json({ message: "Please provide title, startPrice and days" });
+    }
+
+    if (!image) {
+        return res.status(400).json({ message: "Please add a photo of the item" });
     }
 
     if (!isPositiveNumber(startPrice)) {
@@ -153,13 +164,17 @@ const createItem = async (req, res) => {
         return res.status(400).json({ message: "Days must be a whole number from 1 to 30" });
     }
 
+    if (!isValidImage(image)) {
+        return res.status(400).json({ message: "Photo must be a JPEG image, up to about 500 KB" });
+    }
+
     try {
         // The end time is calculated in code: now + the number of days
         const endsAt = formatDate(endDateFromDays(nDays));
 
-        const query = `INSERT INTO ITEMS (SELLER_ID, TITLE, DESCRIPTION, START_PRICE, ENDS_AT)
-                       VALUES (?, ?, ?, ?, ?)`;
-        const [result] = await db.query(query, [req.user.id, cleanTitle, cleanDescription || null, Number(startPrice), endsAt]);
+        const query = `INSERT INTO ITEMS (SELLER_ID, TITLE, DESCRIPTION, IMAGE, START_PRICE, ENDS_AT)
+                       VALUES (?, ?, ?, ?, ?, ?)`;
+        const [result] = await db.query(query, [req.user.id, cleanTitle, cleanDescription || null, image || null, Number(startPrice), endsAt]);
 
         return res.status(201).json({ message: "Item created successfully", data: { id: result.insertId } });
     } catch (error) {
@@ -174,7 +189,7 @@ const updateItemById = async (req, res) => {
         return res.status(400).json({ message: "Invalid item ID" });
     }
 
-    const { title, description, startPrice } = req.body;
+    const { title, description, startPrice, image } = req.body;
 
     try {
         const [items] = await db.query("SELECT * FROM ITEMS WHERE ID = ?", [Number(req.params.id)]);
@@ -211,9 +226,22 @@ const updateItemById = async (req, res) => {
             return res.status(400).json({ message: "Start price must be a number greater than 0" });
         }
 
+        // undefined = keep the old photo, otherwise save the new one. A photo is always required.
+        let newImage = item.IMAGE;
+        if (image !== undefined) {
+            if (!isValidImage(image)) {
+                return res.status(400).json({ message: "Photo must be a JPEG image, up to about 500 KB" });
+            }
+            newImage = image;
+        }
+
+        if (!newImage) {
+            return res.status(400).json({ message: "Please add a photo of the item" });
+        }
+
         await db.query(
-            "UPDATE ITEMS SET TITLE = ?, DESCRIPTION = ?, START_PRICE = ? WHERE ID = ?",
-            [newTitle, newDescription || null, Number(newPrice), item.ID]
+            "UPDATE ITEMS SET TITLE = ?, DESCRIPTION = ?, IMAGE = ?, START_PRICE = ? WHERE ID = ?",
+            [newTitle, newDescription || null, newImage, Number(newPrice), item.ID]
         );
 
         return res.status(200).json({ message: "Item updated successfully" });
