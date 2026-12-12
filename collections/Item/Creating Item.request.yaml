@@ -1,0 +1,18 @@
+$kind: http-request
+description: ""
+url: http://localhost:5000/items
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"title\": \"Vintage Camera\",\r
+
+    \    \"description\": \"Works perfectly\",\r
+
+    \    \"startPrice\": 50,\r
+
+    \    \"days\": 3\r
+
+    }"
+order: 1000

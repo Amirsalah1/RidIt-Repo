@@ -1,0 +1,5 @@
+$kind: http-request
+description: ""
+url: http://localhost:5000/users/1
+method: DELETE
+order: 5000

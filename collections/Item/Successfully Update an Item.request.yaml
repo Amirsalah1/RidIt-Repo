@@ -1,0 +1,14 @@
+$kind: http-request
+description: ""
+url: http://localhost:5000/items/3
+method: PUT
+body:
+  type: json
+  content: "{\r
+
+    \    \"title\": \"Gaming Laptop (Price Drop!)\",\r
+
+    \    \"startPrice\": 800\r
+
+    }"
+order: 7000

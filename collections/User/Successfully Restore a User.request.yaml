@@ -1,0 +1,8 @@
+$kind: http-request
+description: ""
+url: http://localhost:5000/users/7/restore
+method: PUT
+body:
+  type: json
+  content: ""
+order: 6000

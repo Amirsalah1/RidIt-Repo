@@ -35,7 +35,7 @@ const registerUser = async (req, res) => {
     );
     if (requiredError) return res.status(400).json({ message: requiredError });
 
-    // 1. Validate inputs (using the doctor's helper functions)
+    // 1. Validate inputs 
     const emailError = validateEmail(cleanEmail);
     if (emailError) return res.status(400).json({ message: emailError });
 
@@ -126,27 +126,35 @@ const getMe = async (req, res) => {
 };
 
 const updateMe = async (req, res) => {
-    const { username, password } = req.body;
+    const { username, password } = req.body || {};
 
     if (username === undefined && password === undefined) {
         return res.status(400).json({ message: 'Send a username or a password to update' });
     }
 
+    // 1. CHECK everything first
+    let cleanUsername;
+    if (username !== undefined) {
+        cleanUsername = cleanText(username);
+        if (!cleanUsername) {
+            return res.status(400).json({ message: 'Username cannot be empty' });
+        }
+    }
+
+    if (password !== undefined) {
+        const passwordError = validatePassword(password);
+        if (passwordError) {
+            return res.status(400).json({ message: passwordError });
+        }
+    }
+
+    // 2. SAVE only after both checks passed
     try {
         if (username !== undefined) {
-            const cleanUsername = cleanText(username);
-            if (!cleanUsername) {
-                return res.status(400).json({ message: 'Username cannot be empty' });
-            }
             await db.query("UPDATE USERS SET USERNAME = ? WHERE ID = ?", [cleanUsername, req.user.id]);
         }
 
         if (password !== undefined) {
-            const passwordError = validatePassword(password);
-            if (passwordError) {
-                return res.status(400).json({ message: passwordError });
-            }
-
             // A new password must be hashed too
             const hashedPassword = await bcrypt.hash(password, 12);
             await db.query("UPDATE USERS SET PASSWORD = ? WHERE ID = ?", [hashedPassword, req.user.id]);

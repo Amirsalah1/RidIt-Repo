@@ -1,0 +1,14 @@
+$kind: http-request
+description: ""
+url: http://localhost:5000/bids
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"itemId\": 1,\r
+
+    \    \"amount\": 60\r
+
+    }"
+order: 1000

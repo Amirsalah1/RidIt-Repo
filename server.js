@@ -19,7 +19,6 @@ async function startServer() {
     await db.query(createBidTable);
     console.log('Bids table created or already exists.');
 
-    console.log("Auth routes loaded!");
     app.listen(process.env.PORT, process.env.HOSTNAME, () => {
       console.log(`Server is running at http://${process.env.HOSTNAME}:${process.env.PORT}`);
     });

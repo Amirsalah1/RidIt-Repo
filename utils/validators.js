@@ -57,25 +57,10 @@ const isPositiveNumber = (value) => {
     return value !== '' && value !== null && Number.isFinite(n) && n > 0;
 };
 
-// Rating must be a whole number from 1 to 5
-const isValidRating = (value) => {
-    const n = Number(value);
-    return Number.isInteger(n) && n >= 1 && n <= 5;
-};
-
-// Date must look like YYYY-MM-DD and be a real date
-const isValidDate = (value) => {
-    if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-    const d = new Date(value + 'T00:00:00Z');
-    return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === value;
-};
-
 module.exports = {
     cleanText,
     isValidId,
     isPositiveNumber,
-    isValidRating,
-    isValidDate,
     sanitizeInput,
     isValidEmail,
     isStrongPassword,

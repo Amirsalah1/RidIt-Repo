@@ -1,0 +1,18 @@
+$kind: http-request
+description: ""
+url: http://localhost:5000/auth/register
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"username\": \"shawky\",\r
+
+    \    \"email\": \"ahmedshawky@test.com\",\r
+
+    \    \"password\": \"Shawky123.\",\r
+
+    \    \"role\": \"user\"\r
+
+    }"
+order: 1192
